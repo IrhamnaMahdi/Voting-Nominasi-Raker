@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090d1c;--panel:#131a33;--ink:#e8f1ff;--dim:#8a97bd;--holo:#5ff3ff;--pick:#ff5fd2}
+:root{--bg:#090d1c;--panel:#131a33;--ink:#e8f1ff;--dim:#d6f5f2;--holo:#5ff3ff;--pick:#F1B434}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px;text-align:center}
@@ -25,7 +25,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
 .cand{background:var(--panel);border:3px solid transparent;border-radius:16px;padding:8px;cursor:pointer;color:var(--ink);flex:1 1 0;min-width:0;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .4s}
 .cand img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;background:#222c52}
 .cand span{display:block;margin-top:8px;font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cand.mine{border-color:var(--pick);box-shadow:0 0 0 4px #ff5fd233}
+.cand.mine{border-color:var(--pick);box-shadow:0 0 0 4px #F1B43455}
 .cand:disabled{cursor:default;opacity:.55}
 .cand:disabled.mine{opacity:1}
 .ctl .cand{cursor:default}
@@ -90,17 +90,18 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
 
 /* ===== v3: latar, layar penuh, tampilan HP ===== */
 html{background:var(--bg)}body{background:transparent;position:relative;overflow-x:hidden}
-#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1b2560 0,#090d1c 62%)}
-#bg::before{content:"";position:absolute;left:-60%;right:-60%;bottom:0;height:52%;background-image:linear-gradient(#5ff3ff30 1px,transparent 1px),linear-gradient(90deg,#5ff3ff30 1px,transparent 1px);background-size:56px 56px;transform:perspective(380px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 85%);mask:linear-gradient(transparent,#000 85%);animation:grid 2.4s linear infinite}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(70% 55% at 100% 0%,#F1B434cc,transparent 70%),radial-gradient(75% 55% at 0% 100%,#ED8B00bb,transparent 70%),linear-gradient(160deg,#007C80 25%,#00BFB2 135%)}
+#bg::before{content:"";position:absolute;left:-60%;right:-60%;bottom:0;height:52%;background-image:linear-gradient(#ffffff30 1px,transparent 1px),linear-gradient(90deg,#ffffff30 1px,transparent 1px);background-size:56px 56px;transform:perspective(380px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 85%);mask:linear-gradient(transparent,#000 85%);animation:grid 2.4s linear infinite}
 #bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#9ff 1px,transparent 1.6px);background-size:97px 97px,151px 151px;background-position:0 0,43px 61px;opacity:.16;animation:tw 4s ease-in-out infinite alternate}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 16s ease-in-out infinite alternate}
-.o1{width:46vmax;height:46vmax;background:#5a3bff;left:-12vmax;top:-14vmax}
-.o2{width:40vmax;height:40vmax;background:#ff3fb8;right:-14vmax;top:18vh;animation-delay:-6s}
-.o3{width:36vmax;height:36vmax;background:#00cfff;left:22vw;bottom:-22vmax;animation-delay:-11s}
+.orb{position:absolute;border-radius:50%;opacity:.75;will-change:transform;animation:drift 18s ease-in-out infinite alternate}
+.o1{width:60vmax;height:60vmax;background:radial-gradient(circle,#F1B434 0,#F1B43400 65%);left:-18vmax;top:-20vmax}
+.o2{width:52vmax;height:52vmax;background:radial-gradient(circle,#ED8B00 0,#ED8B0000 65%);right:-18vmax;top:22vh;animation-delay:-6s}
+.o3{width:56vmax;height:56vmax;background:radial-gradient(circle,#00BFB2 0,#00BFB200 65%);left:18vw;bottom:-28vmax;animation-delay:-11s}
+body:not(.kmode) #bg::before{animation:none}
 @keyframes grid{to{background-position:0 56px}}
 @keyframes tw{from{opacity:.07}to{opacity:.22}}
 @keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.18)}}
-.grad{background:linear-gradient(90deg,#fff,var(--holo),var(--pick));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{background:linear-gradient(90deg,#fff,var(--pick));-webkit-background-clip:text;background-clip:text;color:transparent}
 input:focus{box-shadow:0 0 0 4px #5ff3ff33;border-color:var(--holo)}
 .stat#who{display:inline-block;padding:6px 14px;border-radius:99px;background:#ffffff14;margin:0 0 10px}
 .stat#who:empty{display:none}
@@ -108,7 +109,7 @@ input:focus{box-shadow:0 0 0 4px #5ff3ff33;border-color:var(--holo)}
 .radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--holo);opacity:0;animation:ping 2.4s ease-out infinite}
 .radar i:nth-child(2){animation-delay:.8s}.radar i:nth-child(3){animation-delay:1.6s}
 .radar b{font-size:2.6rem;animation:float 2s ease-in-out infinite}
-.ring{--p:100;width:104px;height:104px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:conic-gradient(var(--pick) calc(var(--p)*1%),#26305c 0);box-shadow:0 0 30px #ff5fd233}
+.ring{--p:100;width:104px;height:104px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:conic-gradient(var(--pick) calc(var(--p)*1%),#26305c 0);box-shadow:0 0 30px #F1B43455}
 .ring .timer{width:84%;height:84%;border-radius:50%;background:#0c1230;display:grid;place-items:center;font-size:2.3rem;margin:0}
 #pCands{flex-direction:column;gap:14px;max-width:460px;margin:0 auto}
 .pc{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:14px;text-align:left;padding:10px;width:100%;flex:none;background:linear-gradient(135deg,#1a2350,#121a38);box-shadow:0 8px 24px #0006;position:relative}
@@ -116,8 +117,8 @@ input:focus{box-shadow:0 0 0 4px #5ff3ff33;border-color:var(--holo)}
 .pc span{font-size:1.15rem;margin:0;white-space:normal}
 .pc:active{transform:scale(.97)}
 .pc .tick{width:34px;height:34px;border-radius:50%;border:2px solid #3a4780;display:grid;place-items:center;color:transparent;font-weight:800;margin:0 6px}
-.pc.mine{transform:scale(1.03);background:linear-gradient(135deg,#4a1f5e,#1a2350);box-shadow:0 0 0 4px #ff5fd233,0 10px 34px #ff5fd266}
-.pc.mine .tick{background:var(--pick);border-color:var(--pick);color:#fff;animation:tickpop .35s cubic-bezier(.2,1.6,.3,1)}
+.pc.mine{transform:scale(1.03);background:linear-gradient(135deg,#007C80,#1a2350);box-shadow:0 0 0 4px #F1B43455,0 10px 34px #F1B43488}
+.pc.mine .tick{background:var(--pick);border-color:var(--pick);color:#3a2600;animation:tickpop .35s cubic-bezier(.2,1.6,.3,1)}
 .pc.other{opacity:.65}
 @media(min-width:700px){#pCands{flex-direction:row;max-width:900px}.pc{display:block;text-align:center}.pc img{width:100%;height:auto;aspect-ratio:3/4}.pc .tick{margin:10px auto 0}}
 @keyframes ping{from{transform:scale(.3);opacity:.9}to{transform:scale(1);opacity:0}}
@@ -137,6 +138,9 @@ body.kmode{height:100vh;height:100dvh;overflow:hidden;padding:10px 16px;justify-
 .ctl .cand span{margin-top:6px;font-size:.95rem}
 .ctl .cand b{font-size:1.3rem;line-height:1.1;margin:0}
 .ctl .cand.lead::after{top:-20px}
+.sub,.msg,.stat{text-shadow:0 1px 6px #00000055}
+.ctl .timer{color:#fff;text-shadow:0 2px 14px #0006}
+.ctl .timer.low{color:var(--pick)}
 </style>
 </head>
 <body>
@@ -431,8 +435,7 @@ function renderPeserta(){
         const s=document.createElement('span');s.textContent=c.name;b.appendChild(s);
         const tk=document.createElement('div');tk.className='tick';tk.textContent='✓';b.appendChild(tk);
         b.onclick=()=>{if(pPhase()!=='running')return;myVote=i;if(connected)conn.send({t:'vote',i});
-          try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
-          const r=b.getBoundingClientRect();spawn(34,r.left+r.width/2,r.top+r.height/2,8);if(!fxRaf)fxLoop();
+          audioInit();beep(520+i*150,.07,0,'square',.05);
           renderPeserta()};
         box.appendChild(b);
       });
