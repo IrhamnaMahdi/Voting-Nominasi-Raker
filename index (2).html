@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voting Wajah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090d1c;--panel:#131a33;--ink:#e8f1ff;--dim:#8a97bd;--holo:#5ff3ff;--pick:#ff5fd2}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px;text-align:center}
+.hide{display:none!important}
+h1{font-size:1.5rem;font-weight:800;margin:8px 0 4px}
+p.sub{color:var(--dim);margin:0 0 18px;font-size:.95rem}
+input,button{font:inherit}
+input{width:100%;max-width:320px;padding:14px 16px;border-radius:12px;border:2px solid #2a3560;background:var(--panel);color:var(--ink);text-align:center;font-size:1.1rem}
+input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-offset:2px}
+.btn{padding:13px 26px;border:0;border-radius:12px;background:var(--holo);color:#04202a;font-weight:800;cursor:pointer;margin:10px 6px 0}
+.btn.alt{background:#2a3560;color:var(--ink)}
+.timer{font-size:3.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--holo);margin:6px 0}
+.timer.low{color:var(--pick)}
+.cands{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;max-width:960px}
+.cand{background:var(--panel);border:3px solid transparent;border-radius:16px;padding:8px;cursor:pointer;color:var(--ink);flex:1 1 0;min-width:0;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .4s}
+.cand img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;background:#222c52}
+.cand span{display:block;margin-top:8px;font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cand.mine{border-color:var(--pick);box-shadow:0 0 0 4px #ff5fd233}
+.cand:disabled{cursor:default;opacity:.55}
+.cand:disabled.mine{opacity:1}
+.ctl .cand{cursor:default}
+.ctl .cand.lead{border-color:var(--holo);box-shadow:0 0 40px #5ff3ff55}
+.ctl .cand b{display:block;font-size:1.6rem;margin-top:2px}
+.ctl .cand span{font-size:1rem}
+.msg{font-size:1.15rem;margin:30px 0;color:var(--dim)}
+.msg strong{color:var(--ink)}
+.err{color:var(--pick);min-height:1.4em;margin:8px 0 0}
+.stat{color:var(--dim);font-size:.9rem;margin:10px 0}
+
+/* panggung hologram */
+#stage{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 85%,#0b3a4d 0,#050914 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1000px;overflow:hidden}
+#stage .close{position:absolute;top:14px;right:14px}
+#holo{position:relative;width:min(62vw,300px,52vh);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
+#holo .layer,#holo .main{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+#holo img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.4) sepia(1) hue-rotate(135deg) saturate(4) brightness(1.05) contrast(1.1)}
+#holo .layer{opacity:.22}
+#holo .layer.a{transform:translateZ(-30px)}
+#holo .layer.b{transform:translateZ(-60px)}
+#holo .main{transform:translateZ(0);box-shadow:0 0 50px #5ff3ff88,inset 0 0 40px #5ff3ff66;border:1px solid #5ff3ffaa;animation:flick 3.2s infinite}
+#holo .main::before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,#5ff3ff00 0 2px,#5ff3ff33 2px 3px);mix-blend-mode:screen}
+#holo .main::after{content:"";position:absolute;left:0;right:0;height:22%;z-index:3;background:linear-gradient(180deg,#5ff3ff00,#9ffaff99,#5ff3ff00);animation:sweep 2.6s linear infinite}
+#beam{position:absolute;bottom:0;left:50%;width:min(80vw,460px);height:34vh;transform:translateX(-50%);background:linear-gradient(0deg,#5ff3ff55,#5ff3ff00);clip-path:polygon(18% 100%,82% 100%,100% 0,0 0);pointer-events:none}
+#base{position:absolute;bottom:2vh;left:50%;width:min(60vw,320px);height:34px;transform:translateX(-50%);border-radius:50%;border:2px solid var(--holo);box-shadow:0 0 30px var(--holo),inset 0 0 20px var(--holo);animation:ring 2s ease-in-out infinite}
+#wname{margin-top:34px;font-size:clamp(1.6rem,6vw,2.8rem);font-weight:800;color:var(--holo);text-shadow:0 0 18px var(--holo),2px 0 #ff5fd2aa,-2px 0 #5f8bffaa;z-index:2}
+#wsub{color:var(--dim);z-index:2;margin-top:4px}
+@keyframes sweep{from{top:-25%}to{top:105%}}
+@keyframes flick{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.7}50%{opacity:1}78%{opacity:.85}80%{opacity:1}}
+@keyframes ring{50%{opacity:.6;transform:translateX(-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#holo .main,#holo .main::after,#base{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== PESERTA ===== -->
+<main id="peserta" class="hide" style="width:100%;max-width:960px">
+  <section id="p-name">
+    <h1>Selamat datang</h1>
+    <p class="sub">Masukkan nama Anda untuk ikut voting.</p>
+    <input id="nameIn" maxlength="30" placeholder="Nama Anda" autocomplete="off">
+    <div><button class="btn" id="nameGo">Masuk</button></div>
+    <p class="err" id="nameErr"></p>
+  </section>
+  <section id="p-main" class="hide">
+    <p class="stat" id="who"></p>
+    <div id="p-wait" class="msg">Menunggu voting dimulai…</div>
+    <div id="p-run" class="hide">
+      <div class="timer" id="pTimer">30</div>
+      <p class="sub">Ketuk wajah pilihan Anda. Anda bisa mengubah pilihan sebelum waktu habis.</p>
+      <div class="cands" id="pCands"></div>
+    </div>
+    <div id="p-done" class="hide msg">Voting selesai. Terima kasih, <strong id="pdName"></strong>!<br><span id="pdWin"></span></div>
+  </section>
+</main>
+
+<!-- ===== KONTROL ===== -->
+<main id="kontrol" class="hide ctl" style="width:100%;max-width:1000px">
+  <section id="k-pin">
+    <h1>Kontrol voting</h1>
+    <p class="sub">Masukkan PIN untuk membuka.</p>
+    <input id="pinIn" type="password" inputmode="numeric" maxlength="12" placeholder="PIN">
+    <div><button class="btn" id="pinGo">Buka</button></div>
+    <p class="err" id="pinErr"></p>
+  </section>
+  <section id="k-main" class="hide">
+    <div class="timer" id="kTimer">30</div>
+    <p class="stat" id="kStat">Menyiapkan koneksi…</p>
+    <p class="stat">Link peserta: <strong id="kLink"></strong></p>
+    <div class="cands" id="kCands"></div>
+    <div>
+      <button class="btn" id="startBtn" disabled>Mulai voting</button>
+      <button class="btn alt" id="resetBtn">Reset</button>
+    </div>
+  </section>
+</main>
+
+<!-- ===== PANGGUNG HOLOGRAM (kontrol) ===== -->
+<div id="stage" class="hide">
+  <button class="btn alt close" id="closeStage">Tutup</button>
+  <div id="beam"></div>
+  <div id="holo">
+    <div class="layer b"><img alt=""></div>
+    <div class="layer a"><img alt=""></div>
+    <div class="main"><img id="wimg" alt="Pemenang"></div>
+  </div>
+  <div id="base"></div>
+  <div id="wname"></div>
+  <div id="wsub"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* ================= PENGATURAN: ubah bagian ini ================= */
+const CONFIG = {
+  room: "rapat-kerja-x7k2",        // nama ruang unik (huruf/angka/-), ganti agar tidak bentrok dengan orang lain
+  pin: "1234",                     // PIN halaman kontrol
+  duration: 30,                    // detik
+  candidates: [                    // taruh foto di folder faces/ pada repo
+    {name: "Kandidat 1", img: "faces/1.jpg"},
+    {name: "Kandidat 2", img: "faces/2.jpg"},
+    {name: "Kandidat 3", img: "faces/3.jpg"}
+  ]
+};
+/* =============================================================== */
+
+const $ = s => document.querySelector(s);
+const C = CONFIG.candidates;
+const isCtl = location.hash === '#kontrol';
+const PEER_ID = 'voting-' + CONFIG.room;
+
+function ph(i){
+  const c = ['#3b4a8f','#7a3b8f','#2f7f8f'][i % 3];
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="${c}"/><circle cx="150" cy="160" r="64" fill="#ffffff55"/><rect x="70" y="250" width="160" height="150" rx="70" fill="#ffffff55"/></svg>`);
+}
+function img(i){const e=document.createElement('img');e.alt=C[i].name;e.src=C[i].img;e.onerror=()=>{e.onerror=null;e.src=ph(i)};return e}
+function setTimers(left,low){['#pTimer','#kTimer'].forEach(s=>{const e=$(s);e.textContent=left;e.classList.toggle('low',low&&left<=5)})}
+
+/* ================= KONTROL (host) ================= */
+let peer, conns = new Map(), votes = {}, ready = false, lastPhase = null;
+let st = {id:'r0', status:'idle', endsAt:0, win:null};
+const left = () => Math.max(0, Math.ceil((st.endsAt - Date.now())/1000));
+const live = () => st.status==='running' && Date.now() < st.endsAt;
+const stateMsg = () => ({t:'state', id:st.id, status:st.status, ms:Math.max(0,st.endsAt-Date.now()), win:st.win});
+function broadcast(m){conns.forEach(o=>{try{o.conn.send(m)}catch(e){}})}
+function counts(){const n=C.map(()=>0);Object.values(votes).forEach(v=>{if(n[v]!==undefined)n[v]++});return n}
+
+function startHost(){
+  peer = new Peer(PEER_ID);
+  peer.on('open',()=>{ready=true;renderCtl()});
+  peer.on('error',e=>{
+    ready=false;
+    if(e.type==='unavailable-id'){ $('#kStat').textContent='Ruang sedang dipakai, mencoba lagi…'; setTimeout(()=>{try{peer.destroy()}catch(x){}startHost()},3000) }
+    else $('#kStat').textContent='Koneksi bermasalah ('+e.type+'). Muat ulang halaman.';
+  });
+  peer.on('connection',conn=>{
+    let cid=null;
+    conn.on('data',m=>{
+      if(!m||typeof m!=='object')return;
+      if(m.t==='hello'&&typeof m.cid==='string'){
+        cid=m.cid; const old=conns.get(cid);
+        if(old&&old.conn!==conn){try{old.conn.close()}catch(e){}}
+        conns.set(cid,{conn,name:String(m.name||'').slice(0,30)});
+        if(live()&&Number.isInteger(m.vote)&&m.vote>=0&&m.vote<C.length) votes[cid]=m.vote;
+        conn.send(stateMsg()); renderCtl();
+      } else if(m.t==='vote'&&cid&&live()&&Number.isInteger(m.i)&&m.i>=0&&m.i<C.length){
+        votes[cid]=m.i; renderCtl();
+      }
+    });
+    conn.on('close',()=>{const o=cid&&conns.get(cid);if(o&&o.conn===conn){conns.delete(cid);renderCtl()}});
+  });
+}
+function finish(){
+  const n=counts(), max=Math.max(...n);
+  st.status='done';
+  if(max>0){
+    const tops=n.map((v,i)=>v===max?i:-1).filter(i=>i>=0), w=tops[Math.floor(Math.random()*tops.length)];
+    st.win={idx:w,name:C[w].name,max,tie:tops.length>1};
+  } else st.win={idx:-1,name:null,max:0};
+  broadcast(stateMsg()); renderCtl();
+}
+function renderCtl(){
+  if($('#k-main').classList.contains('hide')) return;
+  const n=counts(), total=n.reduce((a,b)=>a+b,0), max=Math.max(...n);
+  const box=$('#kCands');
+  if(box.children.length!==C.length){
+    box.innerHTML='';
+    C.forEach((c,i)=>{
+      const d=document.createElement('div');d.className='cand';d.appendChild(img(i));
+      const s=document.createElement('span');s.textContent=c.name;d.appendChild(s);
+      d.appendChild(document.createElement('b'));box.appendChild(d);
+    });
+  }
+  [...box.children].forEach((d,i)=>{
+    const share=total?n[i]/total:1/C.length;
+    d.style.flexGrow=(1+5*share).toFixed(2);
+    d.classList.toggle('lead',total>0&&n[i]===max);
+    d.querySelector('b').textContent=n[i];
+  });
+  if(ready) $('#kStat').textContent=(st.status==='idle'?'Siap. ':live()?'Voting berjalan. ':'Voting selesai. ')+conns.size+' peserta tersambung, '+total+' suara';
+  $('#startBtn').disabled=!ready||live();
+  if(st.status==='done'&&st.win&&st.win.idx>=0&&shownFor!==st.id){shownFor=st.id;showWinner(st.win)}
+}
+let shownFor=null, raf=0;
+function showWinner(w){
+  document.querySelectorAll('#holo img').forEach(im=>{im.src=C[w.idx].img;im.onerror=()=>{im.onerror=null;im.src=ph(w.idx)}});
+  $('#wname').textContent=w.name;
+  $('#wsub').textContent=w.max+' suara'+(w.tie?' (seri, diundi)':'');
+  $('#stage').classList.remove('hide');
+  let px=0,py=0; const holo=$('#holo');
+  $('#stage').onpointermove=e=>{px=(e.clientX/innerWidth-.5)*2;py=(e.clientY/innerHeight-.5)*2};
+  const t0=performance.now(); cancelAnimationFrame(raf);
+  (function loop(t){
+    const s=(t-t0)/1000;
+    holo.style.transform=`rotateY(${Math.sin(s*.9)*28+px*20}deg) rotateX(${Math.cos(s*.7)*5-py*12}deg) translateY(${Math.sin(s*1.6)*6}px)`;
+    raf=requestAnimationFrame(loop);
+  })(t0);
+}
+function hideStage(){$('#stage').classList.add('hide');cancelAnimationFrame(raf)}
+$('#closeStage').onclick=hideStage;
+$('#startBtn').onclick=()=>{votes={};st={id:'r'+Date.now(),status:'running',endsAt:Date.now()+CONFIG.duration*1000,win:null};broadcast(stateMsg());renderCtl()};
+$('#resetBtn').onclick=()=>{hideStage();votes={};st={id:'r'+Date.now(),status:'idle',endsAt:0,win:null};broadcast(stateMsg());renderCtl()};
+function unlock(){
+  if($('#pinIn').value!==CONFIG.pin){$('#pinErr').textContent='PIN salah.';return}
+  $('#k-pin').classList.add('hide');$('#k-main').classList.remove('hide');
+  $('#kLink').textContent=location.origin+location.pathname;
+  startHost(); renderCtl();
+}
+
+/* ================= PESERTA ================= */
+let me=null, myVote=null, conn=null, retryT=0, connected=false;
+let pst={id:null,status:'idle',endsAt:0,win:null};
+let cid; try{cid=sessionStorage.getItem('cid')}catch(e){}
+if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('cid',cid)}catch(e){}}
+const pPhase=()=>{
+  if(pst.status==='idle')return 'idle';
+  if(pst.status==='running'&&Date.now()<pst.endsAt)return 'running';
+  return 'done';
+};
+function net(txt){$('#who').textContent=me?('Masuk sebagai '+me.name+(txt?' · '+txt:'')):''}
+function connect(){
+  net('menghubungkan…');
+  let p; try{p=new Peer()}catch(e){return lost()}
+  peer=p;
+  p.on('open',()=>{
+    conn=p.connect(PEER_ID,{reliable:true});
+    conn.on('open',()=>{connected=true;net('');conn.send({t:'hello',cid,name:me.name,vote:myVote})});
+    conn.on('data',m=>{
+      if(!m||m.t!=='state')return;
+      if(m.id!==pst.id)myVote=null;
+      pst={id:m.id,status:m.status,endsAt:Date.now()+m.ms,win:m.win};
+      renderPeserta();
+    });
+    conn.on('close',lost); conn.on('error',lost);
+  });
+  p.on('error',lost);
+}
+function lost(){
+  connected=false; net('menyambung ulang…');
+  clearTimeout(retryT);
+  retryT=setTimeout(()=>{try{peer.destroy()}catch(e){}connect()},2500);
+}
+function renderPeserta(){
+  if(!me)return;
+  const p=pPhase();
+  $('#p-wait').classList.toggle('hide',p!=='idle');
+  $('#p-run').classList.toggle('hide',p!=='running');
+  $('#p-done').classList.toggle('hide',p!=='done');
+  if(p==='running'){
+    const box=$('#pCands');
+    if(box.children.length!==C.length||box.dataset.r!==pst.id){
+      box.innerHTML='';box.dataset.r=pst.id;
+      C.forEach((c,i)=>{
+        const b=document.createElement('button');b.className='cand';b.appendChild(img(i));
+        const s=document.createElement('span');s.textContent=c.name;b.appendChild(s);
+        b.onclick=()=>{if(pPhase()!=='running')return;myVote=i;if(connected)conn.send({t:'vote',i});renderPeserta()};
+        box.appendChild(b);
+      });
+    }
+    [...box.children].forEach((b,i)=>b.classList.toggle('mine',myVote===i));
+  }
+  if(p==='done'){
+    $('#pdName').textContent=me.name;
+    $('#pdWin').textContent=pst.win&&pst.win.name?'Pemenang: '+pst.win.name:'Belum ada suara masuk.';
+  }
+}
+function enter(name){
+  name=name.trim();
+  if(!name){$('#nameErr').textContent='Nama tidak boleh kosong.';return}
+  me={name};
+  try{localStorage.setItem('voteName',name)}catch(e){}
+  $('#p-name').classList.add('hide');$('#p-main').classList.remove('hide');
+  connect(); renderPeserta();
+}
+
+/* ================= MULAI ================= */
+setInterval(()=>{
+  if(isCtl){
+    if(st.status==='running'&&Date.now()>=st.endsAt)finish();
+    setTimers(live()?left():CONFIG.duration,live());
+    if(live())$('#kStat').textContent&&renderCtl();
+  } else {
+    const l=pPhase()==='running'?Math.max(0,Math.ceil((pst.endsAt-Date.now())/1000)):CONFIG.duration;
+    setTimers(l,pPhase()==='running');
+    const ph_=pPhase(); if(ph_!==lastPhase){lastPhase=ph_;renderPeserta()}
+  }
+},250);
+
+if(isCtl){
+  document.title='Kontrol Voting';
+  $('#kontrol').classList.remove('hide');
+  $('#pinGo').onclick=unlock;
+  $('#pinIn').onkeydown=e=>{if(e.key==='Enter')unlock()};
+} else {
+  $('#peserta').classList.remove('hide');
+  $('#nameGo').onclick=()=>enter($('#nameIn').value);
+  $('#nameIn').onkeydown=e=>{if(e.key==='Enter')enter($('#nameIn').value)};
+  try{const s=localStorage.getItem('voteName');if(s)$('#nameIn').value=s}catch(e){}
+}
+window.addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
