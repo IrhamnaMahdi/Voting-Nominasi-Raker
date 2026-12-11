@@ -40,9 +40,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
 /* panggung hologram */
 #stage{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 85%,#0b3a4d 0,#050914 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1000px;overflow:hidden}
 #stage .close{position:absolute;top:14px;right:14px}
-#holo{position:relative;width:min(62vw,300px,52vh);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
+#holo{position:relative;width:min(62vw,300px,42vh);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
 #holo .layer,#holo .main{position:absolute;inset:0;border-radius:10px;overflow:hidden}
-#holo img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.4) sepia(1) hue-rotate(135deg) saturate(4) brightness(1.05) contrast(1.1)}
+#holo img{width:100%;height:100%;object-fit:cover;display:block}
 #holo .layer{opacity:.22}
 #holo .layer.a{transform:translateZ(-30px)}
 #holo .layer.b{transform:translateZ(-60px)}
@@ -57,6 +57,36 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
 @keyframes flick{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.7}50%{opacity:1}78%{opacity:.85}80%{opacity:1}}
 @keyframes ring{50%{opacity:.6;transform:translateX(-50%) scale(1.05)}}
 @media (prefers-reduced-motion:reduce){#holo .main,#holo .main::after,#base{animation:none}}
+
+/* ===== meriah ===== */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.timer.low{animation:pulse .5s infinite alternate}
+.ctl .cand{position:relative}
+.ctl .cand.lead{animation:float 1.6s ease-in-out infinite}
+.ctl .cand.lead::after{content:"\1F451";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:1.8rem}
+#stage .rays{position:absolute;left:50%;top:46%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(#ffd86633 0 6deg,#ffffff00 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 50%);mask:radial-gradient(circle,#000 0,transparent 50%);animation:rays 40s linear infinite;pointer-events:none}
+#stage>*:not(.rays):not(#flash){position:relative;z-index:2}
+#stage>#beam,#stage>#base,#stage>.close{position:absolute!important}
+#stage>.close{z-index:6}
+#crown{font-weight:800;letter-spacing:.25em;font-size:clamp(1rem,3.6vw,1.6rem);margin-bottom:18px;background:linear-gradient(90deg,#ffd866,#fff,#ff5fd2,#ffd866);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3s linear infinite}
+#suspense{font-size:clamp(1.4rem,5vw,2.4rem);font-weight:800;animation:pulse .6s infinite alternate}
+#stage:not(.wait) #suspense{display:none}
+#stage.wait #crown,#stage.wait #pop,#stage.wait #beam,#stage.wait #base,#stage.wait #wname,#stage.wait #wsub{visibility:hidden}
+#pop{transform-style:preserve-3d}
+#stage:not(.wait) #pop{animation:pop 1s cubic-bezier(.2,1.3,.3,1) both}
+#stage:not(.wait) #wname{animation:zoomin .7s .5s both}
+#stage:not(.wait) #crown{animation:zoomin .6s .3s both,shimmer 3s linear infinite}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+#stage:not(.wait) #flash{animation:flash .9s both}
+.party{font-size:3.4rem;animation:float 1.2s ease-in-out infinite}
+@keyframes pulse{to{transform:scale(1.12)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes rays{to{transform:rotate(360deg)}}
+@keyframes shimmer{to{background-position:300% 0}}
+@keyframes pop{from{transform:scale(.15) translateZ(-500px);opacity:0}to{transform:none;opacity:1}}
+@keyframes zoomin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#stage .rays,.timer.low,.party,.ctl .cand.lead{animation:none}}
 </style>
 </head>
 <body>
@@ -78,7 +108,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
       <p class="sub">Ketuk wajah pilihan Anda. Anda bisa mengubah pilihan sebelum waktu habis.</p>
       <div class="cands" id="pCands"></div>
     </div>
-    <div id="p-done" class="hide msg">Voting selesai. Terima kasih, <strong id="pdName"></strong>!<br><span id="pdWin"></span></div>
+    <div id="p-done" class="hide msg"><div class="party">🎉</div>Voting selesai. Terima kasih, <strong id="pdName"></strong>!<br><span id="pdWin"></span></div>
   </section>
 </main>
 
@@ -104,18 +134,26 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--holo);outline-o
 </main>
 
 <!-- ===== PANGGUNG HOLOGRAM (kontrol) ===== -->
-<div id="stage" class="hide">
+<div id="stage" class="hide wait">
   <button class="btn alt close" id="closeStage">Tutup</button>
+  <div class="rays"></div>
+  <div id="suspense">Pemenangnya adalah…</div>
+  <div id="crown">🏆 PEMENANG 🏆</div>
   <div id="beam"></div>
-  <div id="holo">
-    <div class="layer b"><img alt=""></div>
-    <div class="layer a"><img alt=""></div>
-    <div class="main"><img id="wimg" alt="Pemenang"></div>
+  <div id="pop">
+    <div id="holo">
+      <div class="layer b"><img alt=""></div>
+      <div class="layer a"><img alt=""></div>
+      <div class="main"><img id="wimg" alt="Pemenang"></div>
+    </div>
   </div>
   <div id="base"></div>
   <div id="wname"></div>
   <div id="wsub"></div>
+  <div id="flash"></div>
 </div>
+
+<canvas id="fx"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -124,6 +162,8 @@ const CONFIG = {
   room: "rapat-kerja-x7k2",        // nama ruang unik (huruf/angka/-), ganti agar tidak bentrok dengan orang lain
   pin: "rakerbbg2026",                     // PIN halaman kontrol
   duration: 30,                    // detik
+  suspense: 2200,                  // jeda "Pemenangnya adalah…" sebelum pemenang muncul (ms)
+  sound: true,                     // efek suara (tik, genderang, fanfare)
   candidates: [                    // taruh foto di folder faces/ pada repo
     {name: "Kandidat 1", img: "faces/1.jpg"},
     {name: "Kandidat 2", img: "faces/2.jpg"},
@@ -143,6 +183,49 @@ function ph(i){
 }
 function img(i){const e=document.createElement('img');e.alt=C[i].name;e.src=C[i].img;e.onerror=()=>{e.onerror=null;e.src=ph(i)};return e}
 function setTimers(left,low){['#pTimer','#kTimer'].forEach(s=>{const e=$(s);e.textContent=left;e.classList.toggle('low',low&&left<=5)})}
+
+
+/* ================= EFEK: konfeti & suara ================= */
+const fx=$('#fx'), cx=fx.getContext('2d');
+let parts=[], fxUntil=0, fxRaf=0;
+function fitFx(){fx.width=innerWidth;fx.height=innerHeight}
+fitFx(); addEventListener('resize',fitFx);
+const COL=['#ffd866','#ff5fd2','#5ff3ff','#7cff8a','#ff8a5f','#ffffff'];
+function spawn(n,x,y,spread){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, v=Math.random()*spread;
+    parts.push({x:x??Math.random()*fx.width,y:y??-10,vx:Math.cos(a)*v,vy:(y==null?Math.random()*2:Math.sin(a)*v-4),
+      w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:COL[Math.random()*COL.length|0]});
+  }
+}
+function confetti(ms){
+  fxUntil=Date.now()+ms;
+  spawn(90,fx.width*.2,fx.height*.75,13); spawn(90,fx.width*.8,fx.height*.75,13); spawn(60,fx.width/2,fx.height*.6,15);
+  if(!fxRaf)fxLoop();
+}
+function stopFx(){parts=[];fxUntil=0;cx.clearRect(0,0,fx.width,fx.height);cancelAnimationFrame(fxRaf);fxRaf=0}
+function fxLoop(){
+  cx.clearRect(0,0,fx.width,fx.height);
+  if(Date.now()<fxUntil&&Math.random()<.9)spawn(3,null,null,0);
+  parts=parts.filter(p=>p.y<fx.height+20);
+  for(const p of parts){
+    p.vy+=.12;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(1,Math.cos(p.r*1.7));
+    cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+  }
+  fxRaf=(parts.length||Date.now()<fxUntil)?requestAnimationFrame(fxLoop):0;
+}
+let ac=null;
+function audioInit(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d,t,type,v){
+  if(!CONFIG.sound||!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain(),s0=ac.currentTime+(t||0);
+    o.type=type||'square';o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(v||.07,s0);g.gain.exponentialRampToValueAtTime(.001,s0+d);o.start(s0);o.stop(s0+d)}catch(e){}
+}
+function drumroll(){for(let i=0;i<9;i++)beep(110+i*12,.14,i*.25,'sawtooth',.05+i*.006)}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>beep(f,.25,i*.14,'triangle',.12));beep(1047,1,.6,'triangle',.14);beep(1319,1,.6,'triangle',.08);beep(1568,1,.6,'triangle',.06)}
+let lastTick=0;
 
 /* ================= KONTROL (host) ================= */
 let peer, conns = new Map(), votes = {}, ready = false, lastPhase = null;
@@ -209,12 +292,18 @@ function renderCtl(){
   $('#startBtn').disabled=!ready||live();
   if(st.status==='done'&&st.win&&st.win.idx>=0&&shownFor!==st.id){shownFor=st.id;showWinner(st.win)}
 }
-let shownFor=null, raf=0;
+let shownFor=null, raf=0, revT=0;
 function showWinner(w){
   document.querySelectorAll('#holo img').forEach(im=>{im.src=C[w.idx].img;im.onerror=()=>{im.onerror=null;im.src=ph(w.idx)}});
   $('#wname').textContent=w.name;
   $('#wsub').textContent=w.max+' suara'+(w.tie?' (seri, diundi)':'');
-  $('#stage').classList.remove('hide');
+  const stg=$('#stage');
+  stg.classList.add('wait'); stg.classList.remove('hide');
+  drumroll();
+  clearTimeout(revT);
+  revT=setTimeout(()=>{stg.classList.remove('wait');fanfare();confetti(8000);spin()},CONFIG.suspense);
+}
+function spin(){
   let px=0,py=0; const holo=$('#holo');
   $('#stage').onpointermove=e=>{px=(e.clientX/innerWidth-.5)*2;py=(e.clientY/innerHeight-.5)*2};
   const t0=performance.now(); cancelAnimationFrame(raf);
@@ -224,7 +313,7 @@ function showWinner(w){
     raf=requestAnimationFrame(loop);
   })(t0);
 }
-function hideStage(){$('#stage').classList.add('hide');cancelAnimationFrame(raf)}
+function hideStage(){clearTimeout(revT);$('#stage').classList.add('hide');cancelAnimationFrame(raf);stopFx()}
 $('#closeStage').onclick=hideStage;
 $('#startBtn').onclick=()=>{votes={};st={id:'r'+Date.now(),status:'running',endsAt:Date.now()+CONFIG.duration*1000,win:null};broadcast(stateMsg());renderCtl()};
 $('#resetBtn').onclick=()=>{hideStage();votes={};st={id:'r'+Date.now(),status:'idle',endsAt:0,win:null};broadcast(stateMsg());renderCtl()};
@@ -232,11 +321,11 @@ function unlock(){
   if($('#pinIn').value!==CONFIG.pin){$('#pinErr').textContent='PIN salah.';return}
   $('#k-pin').classList.add('hide');$('#k-main').classList.remove('hide');
   $('#kLink').textContent=location.origin+location.pathname;
-  startHost(); renderCtl();
+  audioInit(); startHost(); renderCtl();
 }
 
 /* ================= PESERTA ================= */
-let me=null, myVote=null, conn=null, retryT=0, connected=false;
+let fxFor=null, me=null, myVote=null, conn=null, retryT=0, connected=false;
 let pst={id:null,status:'idle',endsAt:0,win:null};
 let cid; try{cid=sessionStorage.getItem('cid')}catch(e){}
 if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('cid',cid)}catch(e){}}
@@ -288,6 +377,7 @@ function renderPeserta(){
     [...box.children].forEach((b,i)=>b.classList.toggle('mine',myVote===i));
   }
   if(p==='done'){
+    if(fxFor!==pst.id){fxFor=pst.id;confetti(3500)}
     $('#pdName').textContent=me.name;
     $('#pdWin').textContent=pst.win&&pst.win.name?'Pemenang: '+pst.win.name:'Belum ada suara masuk.';
   }
@@ -306,6 +396,7 @@ setInterval(()=>{
   if(isCtl){
     if(st.status==='running'&&Date.now()>=st.endsAt)finish();
     setTimers(live()?left():CONFIG.duration,live());
+    if(live()){const l=left();if(l<=5&&l!==lastTick){lastTick=l;beep(l===1?1175:880,.12)}}
     if(live())$('#kStat').textContent&&renderCtl();
   } else {
     const l=pPhase()==='running'?Math.max(0,Math.ceil((pst.endsAt-Date.now())/1000)):CONFIG.duration;
